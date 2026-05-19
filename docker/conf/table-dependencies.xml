@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<table-dependencies>
+    <!-- 仅供示例，按需启用/调整 -->
+    <table name="t_s_operation">
+        <depends>
+            <depends-on>t_s_icon</depends-on>
+            <depends-on>t_s_function</depends-on>
+        </depends>
+    </table>
+
+    <table name="t_s_user">
+        <depends>
+            <depends-on>t_s_base_user</depends-on>
+        </depends>
+    </table>
+
+    <table name="t_s_role_user">
+        <depends>
+            <depends-on>t_s_user</depends-on>
+            <depends-on>t_s_role</depends-on>
+        </depends>
+    </table>
+
+    <table name="t_s_type">
+        <depends>
+            <depends-on>t_s_typegroup</depends-on>
+        </depends>
+        <sync>
+            <order-by>create_date ASC</order-by>
+            <strategy>single</strategy>
+        </sync>
+    </table>
+
+    <table name="t_s_role_function">
+        <depends>
+            <depends-on>t_s_function</depends-on>
+            <depends-on>t_s_role</depends-on>
+        </depends>
+    </table>
+
+    <table name="t_s_function">
+        <depends>
+            <depends-on>t_s_icon</depends-on>
+        </depends>
+        <sync>
+            <order-by>functionlevel ASC</order-by>
+            <strategy>single</strategy>
+        </sync>
+    </table>
+</table-dependencies>
+

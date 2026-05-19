@@ -1,0 +1,25 @@
+# syntax=docker/dockerfile:1.7
+# 支持多架构（amd64/arm64）的 Dockerfile
+# 通过构建参数 PLATFORM 指定目标架构，默认为 linux/amd64
+#
+# 使用方式：
+#   1. 构建 AMD64 镜像（默认）：
+#      docker build -f Dockerfile.multiarch -t canal-dameng-sync:amd64 .
+#
+#   2. 构建 ARM64 镜像：
+#      docker build -f Dockerfile.multiarch -t canal-dameng-sync:arm64 --build-arg PLATFORM=linux/arm64 .
+#
+#   3. 使用 buildx 构建多架构镜像（同时支持 amd64 和 arm64）：
+#      docker buildx build --platform linux/amd64,linux/arm64 -f Dockerfile.multiarch -t canal-dameng-sync:multiarch .
+
+ARG PLATFORM=linux/amd64
+ARG BASE_IMAGE=eclipse-temurin:17-jre
+FROM --platform=${PLATFORM} ${BASE_IMAGE}
+ARG APP_JAR=canal-dameng-sync-1.0.0.jar
+ENV JAVA_OPTS=""
+WORKDIR /app
+VOLUME ["/app/checkpoint"]
+COPY ${APP_JAR} app.jar
+EXPOSE 8080
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]
+

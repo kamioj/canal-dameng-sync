@@ -1,0 +1,22 @@
+# 支持 arm64 架构的 Dockerfile
+# 
+# 使用方式：
+#   1. 在 arm64 系统上直接构建：
+#      docker build -f Dockerfile.arm64 -t canal-dameng-sync:arm64 .
+#   
+#   2. 在 x86_64 系统上交叉编译 ARM64 镜像：
+#      docker buildx build --platform linux/arm64 -f Dockerfile.arm64 -t canal-dameng-sync:arm64 --load .
+#
+#   3. 使用 docker compose 构建（需在 docker-compose.yml 中指定 Dockerfile）：
+#      docker compose build --build-arg APP_JAR=canal-dameng-sync-1.0.0.jar
+
+ARG BASE_IMAGE=eclipse-temurin:17-jre
+FROM ${BASE_IMAGE}
+ARG APP_JAR=canal-dameng-sync-1.0.0.jar
+ENV JAVA_OPTS=""
+WORKDIR /app
+VOLUME ["/app/checkpoint"]
+COPY ${APP_JAR} app.jar
+EXPOSE 8080
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]
+

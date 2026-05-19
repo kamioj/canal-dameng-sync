@@ -1,0 +1,115 @@
+services:
+  canal-server:
+    image: canal/canal-server:v1.1.8-arm64
+    container_name: canal-server
+    restart: unless-stopped
+    ports:
+      - "11111:11111"
+      - "11110:11110"
+      - "11112:11112"
+      - "8089:8089"
+    environment:
+      # 确认有效的参数
+      canal.destinations: "example"  # 指定 destination 列表
+      canal.zkServers: ""  # 空字符串表示单机模式，不使用 Zookeeper
+      # JVM 内存参数，解决内存不足问题
+      JAVA_OPTS: "-Xms512m -Xmx1024m -XX:MaxDirectMemorySize=256m"
+      # 以下参数需要验证是否在 v1.1.8-arm64 镜像中生效
+      # canal.auto.scan: "false"  # 可能无效，正确的参数可能是 canal.auto.scan.interval
+      # canal.serverMode: "tcp"  # 可能无效，TCP 是默认模式，无需显式配置
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
+    volumes:
+      - ./canal-server/conf/example/instance.properties:/home/admin/canal-server/conf/example/instance.properties:ro
+      - ./canal-server/logs:/home/admin/canal-server/logs
+
+  sync-service:
+    image: canal-dameng-sync:arm64  # 使用 ARM64 架构镜像
+    container_name: canal-sync-service
+    restart: unless-stopped
+    depends_on:
+      - canal-server
+    environment:
+      JAVA_OPTS: "${JAVA_OPTS:--Xms512m -Xmx512m}"
+      SYNC_CONFIG_DIR: "${SYNC_CONFIG_DIR:-/opt/sync-config}"
+
+      CANAL_ENABLED: "${CANAL_ENABLED:-true}"
+      CANAL_HOST: "${CANAL_HOST:-canal-server}"
+      CANAL_PORT: "${CANAL_PORT:-11111}"
+      CANAL_DESTINATION: "${CANAL_DESTINATION:-example}"
+      CANAL_USERNAME: "${CANAL_USERNAME:-}"
+      CANAL_PASSWORD: "${CANAL_PASSWORD:-}"
+      CANAL_BATCH: "${CANAL_BATCH:-1000}"
+      CANAL_SUBSCRIBE: "${CANAL_SUBSCRIBE:-.*\\..*}"
+      CANAL_TIMEOUT: "${CANAL_TIMEOUT:-3000}"
+      CANAL_RETRY_MAX: "${CANAL_RETRY_MAX:-3}"
+      CANAL_RETRY_DELAY: "${CANAL_RETRY_DELAY:-500}"
+      CANAL_ROLLBACK_ON_CONNECT: "${CANAL_ROLLBACK_ON_CONNECT:-false}"
+
+      MYSQL_HOST: "${MYSQL_HOST:-127.0.0.1}"
+      MYSQL_PORT: "${MYSQL_PORT:-3306}"
+      MYSQL_DB: "${MYSQL_DB:-example_db}"
+      MYSQL_USERNAME: "${MYSQL_USERNAME:-root}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:-}"
+      MYSQL_POOL_INIT: "${MYSQL_POOL_INIT:-1}"
+      MYSQL_POOL_MAX: "${MYSQL_POOL_MAX:-10}"
+
+      DAMENG_HOST: "${DAMENG_HOST:-127.0.0.1}"
+      DAMENG_PORT: "${DAMENG_PORT:-5236}"
+      DAMENG_DB: "${DAMENG_DB:-EXAMPLE_DB}"
+      DAMENG_USERNAME: "${DAMENG_USERNAME:-SYSDBA}"
+      DAMENG_PASSWORD: "${DAMENG_PASSWORD:-}"
+      DAMENG_POOL_INIT: "${DAMENG_POOL_INIT:-1}"
+      DAMENG_POOL_MAX: "${DAMENG_POOL_MAX:-10}"
+      DAMENG_TABLE_UPPERCASE: "${DAMENG_TABLE_UPPERCASE:-true}"
+
+      SYNC_THREADS: "${SYNC_THREADS:-2}"
+      SYNC_BATCH: "${SYNC_BATCH:-200}"
+      SYNC_CHECKPOINT: "${SYNC_CHECKPOINT:-/app/checkpoint}"
+      SYNC_FULL_ENABLED: "${SYNC_FULL_ENABLED:-true}"
+      SYNC_INCREMENTAL_ENABLED: "${SYNC_INCREMENTAL_ENABLED:-false}"
+      SYNC_DDL: "${SYNC_DDL:-false}"
+      SYNC_TABLES: "${SYNC_TABLES:-}"
+      SYNC_FULL_CLEAR_TABLE: "${SYNC_FULL_CLEAR_TABLE:-true}"
+      SYNC_FULL_STREAMING_ENABLED: "${SYNC_FULL_STREAMING_ENABLED:-false}"
+      SYNC_FULL_DISABLE_FOREIGN_KEYS: "${SYNC_FULL_DISABLE_FOREIGN_KEYS:-true}"
+      SYNC_FULL_EXECUTION_MODE: "${SYNC_FULL_EXECUTION_MODE:-two_phase_no_fk}"
+      SYNC_FULL_PRECHECK_STRICT: "${SYNC_FULL_PRECHECK_STRICT:-true}"
+      SYNC_TABLE_DEPENDENCIES_XML: "${SYNC_TABLE_DEPENDENCIES_XML:-table-dependencies.xml}"
+
+      FK_RETRY_MAX: "${FK_RETRY_MAX:-4}"
+      FK_RETRY_DELAY: "${FK_RETRY_DELAY:-500}"
+      FK_RETRY_QUEUE_MAX: "${FK_RETRY_QUEUE_MAX:-200}"
+      FK_RETRY_MAX_CYCLES: "${FK_RETRY_MAX_CYCLES:-3}"
+      UNIQUE_RETRY_MAX: "${UNIQUE_RETRY_MAX:-1}"
+      UNIQUE_RETRY_DELAY: "${UNIQUE_RETRY_DELAY:-500}"
+      UNIQUE_RETRY_QUEUE_MAX: "${UNIQUE_RETRY_QUEUE_MAX:-200}"
+
+      SYNC_RETRY_DELAY_QUEUE_ENABLED: "${SYNC_RETRY_DELAY_QUEUE_ENABLED:-true}"
+      SYNC_DML_BATCH_ENABLED: "${SYNC_DML_BATCH_ENABLED:-true}"
+      SYNC_DLQ_ENABLED: "${SYNC_DLQ_ENABLED:-true}"
+      SYNC_DLQ_FSYNC_RECORDS: "${SYNC_DLQ_FSYNC_RECORDS:-1}"
+      SYNC_DLQ_FSYNC_INTERVAL_MS: "${SYNC_DLQ_FSYNC_INTERVAL_MS:-100}"
+      SYNC_DLQ_ROTATE_MAX_MB: "${SYNC_DLQ_ROTATE_MAX_MB:-10}"
+      SYNC_DLQ_RETENTION_DAYS: "${SYNC_DLQ_RETENTION_DAYS:-7}"
+      SYNC_POOL_QUOTA_DYNAMIC_ENABLED: "${SYNC_POOL_QUOTA_DYNAMIC_ENABLED:-true}"
+      SYNC_POOL_QUOTA_MYSQL_SOURCE_READ: "${SYNC_POOL_QUOTA_MYSQL_SOURCE_READ:-2}"
+      SYNC_POOL_QUOTA_MYSQL_DYNAMIC_ENABLED: "${SYNC_POOL_QUOTA_MYSQL_DYNAMIC_ENABLED:-true}"
+      SYNC_DLQ_REPLAY_SCHEMA_CHECK_ENABLED: "${SYNC_DLQ_REPLAY_SCHEMA_CHECK_ENABLED:-true}"
+      SYNC_DLQ_REPLAY_SCHEMA_MISMATCH_ACTION: "${SYNC_DLQ_REPLAY_SCHEMA_MISMATCH_ACTION:-manual}"
+      SYNC_DLQ_REPLAY_SCHEMA_MISMATCH_REBUILD_THRESHOLD: "${SYNC_DLQ_REPLAY_SCHEMA_MISMATCH_REBUILD_THRESHOLD:-10}"
+      SYNC_DLQ_REPLAY_SCHEMA_MISMATCH_REBUILD_WINDOW_MINUTES: "${SYNC_DLQ_REPLAY_SCHEMA_MISMATCH_REBUILD_WINDOW_MINUTES:-10}"
+
+      LOGGING_LEVEL_ROOT: "${LOGGING_LEVEL_ROOT:-INFO}"
+      LOGGING_LEVEL_COM_TDDQ: "${LOGGING_LEVEL_COM_TDDQ:-DEBUG}"
+    volumes:
+      - ./checkpoint:/app/checkpoint
+      - ${SYNC_CONFIG_VOLUME:-./sync-config}:${SYNC_CONFIG_DIR:-/opt/sync-config}:ro

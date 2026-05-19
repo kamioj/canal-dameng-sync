@@ -1,0 +1,76 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.classpath
+.project
+.settings/
+*.swp
+*.swo
+*~
+
+# AI / 编辑器辅助工具本地配置
+.claude/
+.cursor/
+.kiro/
+.opencode/
+opencode.json
+AGENTS.md
+
+# Logs
+logs/
+applogs/
+error-logs/
+*.log
+docker/canal-server/logs/
+
+# 运行时状态
+checkpoint/
+docker/checkpoint/
+sync-config/
+
+# DLQ / 重放产物
+dlq/
+*.dlq
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Package
+*.jar
+!lib/*.jar
+*.war
+*.ear
+*.tar
+*.zip
+
+# 本地环境变量
+.env
+.env.local
+
+# 本地脚本和验证临时输出
+scripts/
+develops/
+dml-*.txt
+verify-result*.txt
+sync-verification-report.md
+
+# 数据库 dump
+*.sql
+!docker/**/*.sql
+!src/**/*.sql
